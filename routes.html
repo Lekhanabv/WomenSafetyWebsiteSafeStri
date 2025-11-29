@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Safe Routes - SafeStri</title>
+<style>
+    :root{ --accent-pink:#f093fb; --accent-pink-2:#f5576c; --accent-cyan:#4facfe; --accent-cyan-2:#00f2fe; }
+    html, body { height: 100%; margin: 0; font-family: Arial, Helvetica, sans-serif; }
+    body {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #4facfe 75%, #00f2fe 100%);
+        background-size: 400% 400%;
+        animation: gradient-shift 12s ease infinite;
+        color: rgba(0,0,0,0.85);
+        -webkit-font-smoothing:antialiased;
+        -moz-osx-font-smoothing:grayscale;
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+    }
+
+    @keyframes gradient-shift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+    #map { height: 70vh; width: 100%; box-shadow: 0 12px 40px rgba(0,0,0,0.2); border-radius: 12px; overflow: hidden; }
+
+    .controls {
+        padding: 16px;
+        text-align: center;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin: 18px;
+        background: rgba(255,255,255,0.12);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(255,255,255,0.18);
+        border-radius: 12px;
+    }
+
+    .controls input {
+        padding: 10px 14px;
+        width: 50%;
+        min-width: 220px;
+        max-width: 520px;
+        border-radius: 10px;
+        border: 1px solid rgba(255,255,255,0.2);
+        outline: none;
+        background: rgba(255,255,255,0.06);
+        color: #fff;
+    }
+
+    .controls input::placeholder { color: rgba(255,255,255,0.7); font-weight:600; }
+
+    .controls button, .controls a#backHome {
+        padding: 10px 16px;
+        margin-left: 4px;
+        cursor: pointer;
+        border: none;
+        border-radius: 10px;
+        font-weight: 700;
+        text-decoration: none;
+        color: white;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+    }
+
+    .btn-primary { background: linear-gradient(135deg, var(--accent-pink), var(--accent-pink-2)); color: #fff; }
+    .btn-danger { background: linear-gradient(135deg, #ff6b6b, #f5576c); color: #fff; }
+
+    a#backHome { background: rgba(255,255,255,0.85); color: #222 !important; box-shadow: 0 6px 16px rgba(0,0,0,0.12); }
+
+    #safetyResult { margin-top: 8px; font-weight: 700; color: rgba(255,255,255,0.95); width:100%; text-align:center; }
+</style>
+</head>
+<body>
+
+<div class="controls">
+    <input id="destination" placeholder="Enter destination in Mysore">
+    <button class="btn-primary" id="routeBtn">Get Safest Route</button>
+    <button class="btn-danger" id="sosBtn">SOS</button>
+    <a href="index.html" id="backHome" style="margin-left:12px; background:#eee; color:#042; padding:10px 12px; border-radius:5px; text-decoration:none;">← Back to Home</a>
+    <div id="safetyResult">Red pins = danger zones.</div>
+</div>
+
+<div id="map"></div>
+
+<script>
+let map, directionsService, directionsRenderer;
+let userLocation = null;
+
+// Example danger zones in Mysore
+const dangerZones = [
+    {lat: 12.2958, lng: 76.6394, type: 'Poorly lit'},
+    {lat: 12.3021, lng: 76.6380, type: 'Low foot traffic'},
+    {lat: 12.2985, lng: 76.6440, type: 'Reported incidents'}
+];
+
+// Initialize map
+function initMap() {
+    map = new google.maps.Map(document.getElementById('map'), {
+        zoom: 14,
+        center: {lat: 12.2958, lng: 76.6394}
+    });
+
+    directionsService = new google.maps.DirectionsService();
+    directionsRenderer = new google.maps.DirectionsRenderer({map: map, suppressMarkers: true});
+
+    // Show danger zones
+    dangerZones.forEach(z => {
+        new google.maps.Marker({
+            position: {lat: z.lat, lng: z.lng},
+            map: map,
+            icon: 'http://maps.google.com/mapfiles/ms/icons/red-dot.png',
+            title: z.type
+        });
+    });
+
+    // Get user location
+    if(navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(pos => {
+            userLocation = {lat: pos.coords.latitude, lng: pos.coords.longitude};
+            map.setCenter(userLocation);
+            new google.maps.Marker({position: userLocation, map: map, icon:'http://maps.google.com/mapfiles/ms/icons/blue-dot.png', title:'You are here'});
+        }, err => { alert('Geolocation failed: ' + err.message); });
+    } else { alert('Geolocation not supported'); }
+}
+
+// Helper: Haversine distance in km
+function haversineDistance([lat1,lng1],[lat2,lng2]){
+    const R = 6371;
+    const dLat = (lat2-lat1)*Math.PI/180;
+    const dLng = (lng2-lng1)*Math.PI/180;
+    const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLng/2)**2;
+    return 2*R*Math.asin(Math.sqrt(a));
+}
+
+// Score a route based on danger zones
+function scoreRoute(route) {
+    let score = 100;
+    route.legs.forEach(leg => {
+        leg.steps.forEach(step => {
+            const lat = step.end_location.lat();
+            const lng = step.end_location.lng();
+            dangerZones.forEach(z => {
+                const distance = haversineDistance([lat,lng],[z.lat,z.lng]);
+                if(distance < 0.15) score -= 30; // very close
+                else if(distance < 0.3) score -= 10; // near
+            });
+        });
+    });
+    return Math.max(0, score);
+}
+
+// Geocode destination
+async function geocodeDestination(address) {
+    try {
+        const resp = await fetch(`https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(address)}&key=YOUR_API_KEY`);
+        if (!resp.ok) {
+            document.getElementById('safetyResult').innerText = 'Geocoding request failed (network).';
+            return null;
+        }
+        const data = await resp.json();
+        if (!data) {
+            document.getElementById('safetyResult').innerText = 'Geocoding returned no data.';
+            return null;
+        }
+        if (data.status && data.status !== 'OK') {
+            // common issue: API key missing/invalid or over query limit
+            document.getElementById('safetyResult').innerText = `Geocoding error: ${data.status}. Check your Google API key and services.`;
+            return null;
+        }
+        if (data.results && data.results.length) return data.results[0].geometry.location;
+    } catch (e) {
+        console.warn('Geocode fetch error', e);
+        document.getElementById('safetyResult').innerText = 'Geocoding failed (see console).';
+    }
+    return null;
+}
+
+document.getElementById('routeBtn').addEventListener('click', async () => {
+    if(!userLocation){ alert('Waiting for location...'); return; }
+    const destInput = document.getElementById('destination').value.trim();
+    if(!destInput) { alert('Enter destination'); return; }
+    const destLoc = await geocodeDestination(destInput);
+    if(!destLoc){ alert('Could not find destination'); return; }
+
+    directionsService.route({
+        origin: userLocation,
+        destination: destLoc,
+        travelMode: 'WALKING',
+        provideRouteAlternatives: true
+    }, (result, status) => {
+        if(status === 'OK') {
+            // Score each route
+            const scoredRoutes = result.routes.map(r => ({route: r, score: scoreRoute(r)}));
+            scoredRoutes.sort((a,b) => b.score - a.score);
+            const safest = scoredRoutes[0];
+
+            // Render safest route
+            directionsRenderer.setDirections({routes: [safest.route]});
+            document.getElementById('safetyResult').innerText = `Safest Route Score: ${safest.score}%`;
+
+            // Optional: show alternative routes in grey
+            scoredRoutes.slice(1).forEach(r => {
+                new google.maps.DirectionsRenderer({
+                    map: map,
+                    directions: {routes: [r.route]},
+                    polylineOptions: {strokeColor: '#aaa', strokeOpacity:0.5},
+                    suppressMarkers: true
+                });
+            });
+        } else {
+            alert('Could not calculate route: ' + status);
+        }
+    });
+});
+
+document.getElementById('sosBtn').addEventListener('click', () => {
+    alert('SOS sent to your trusted contacts (demo).');
+});
+
+// Load Google Maps
+</script>
+<script async defer
+src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY&callback=initMap">
+</script>
+
+</body>
+</html>
