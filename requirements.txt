@@ -1,0 +1,6 @@
+django==5.2.8
+djangorestframework
+python-dotenv
+mysqlclient
+djangorestframework-simplejwt
+django-cors-headers

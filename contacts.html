@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emergency Contacts - SafeStri</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        .contacts-container { max-width: 800px; margin: 0 auto; padding: 30px 20px; }
+        .contact-section { background: rgba(255,255,255,0.08); backdrop-filter: blur(10px); border-radius: 15px; padding: 25px; margin: 20px 0; border: 1px solid rgba(255,255,255,0.2); }
+        .contact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+        .contact-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 15px; text-align: center; transition: all 0.3s; }
+        .contact-card:hover { background: rgba(255,255,255,0.1); transform: translateY(-3px); }
+        .contact-card h3 { margin: 0 0 8px 0; color: #f093fb; font-size: 14px; }
+        .contact-card .number { font-size: 22px; font-weight: 700; color: #4facfe; margin: 8px 0; }
+        .contact-card .desc { font-size: 11px; opacity: 0.7; }
+        .emergency-banner { background: linear-gradient(135deg, #f5576c, #f093fb); padding: 20px; border-radius: 15px; margin: 20px 0; text-align: center; color: white; }
+        .emergency-banner h2 { margin: 0 0 8px 0; font-size: 18px; }
+        .emergency-banner p { margin: 0; font-size: 13px; opacity: 0.95; }
+        .back-btn { display: inline-block; margin-top: 30px; padding: 12px 25px; background: linear-gradient(135deg, #667eea, #764ba2); color: white; text-decoration: none; border-radius: 10px; font-weight: 600; transition: transform 0.3s; }
+        .back-btn:hover { transform: translateY(-3px); }
+    </style>
+</head>
+
+<body>
+    <!-- Logo section -->
+    <div class="logo-section">
+        <div class="logo-container">
+            <div class="logo-icon">🛡️</div>
+            <h1 class="logo-text">SafeStri</h1>
+        </div>
+    </div>
+
+    <div class="contacts-container">
+        <header class="hero" style="text-align: center; margin-bottom: 30px;">
+            <h1>Emergency Contacts</h1>
+            <p class="sub-text">Essential numbers when you need help</p>
+        </header>
+
+        <!-- Emergency Banner -->
+        <div class="emergency-banner">
+            <h2>🚨 Life-Threatening Emergency?</h2>
+            <p>Call 100 (Police) or Use SafeStri Alert to notify guardians instantly</p>
+        </div>
+
+        <!-- National Emergency Services -->
+        <div class="contact-section">
+            <h2>📞 Emergency Services</h2>
+            <div class="contact-grid">
+                <div class="contact-card">
+                    <h3>Police</h3>
+                    <div class="number">100</div>
+                    <div class="desc">Crime & Emergency</div>
+                </div>
+                <div class="contact-card">
+                    <h3>Ambulance</h3>
+                    <div class="number">102</div>
+                    <div class="desc">Medical Help</div>
+                </div>
+                <div class="contact-card">
+                    <h3>Fire</h3>
+                    <div class="number">101</div>
+                    <div class="desc">Fire & Rescue</div>
+                </div>
+                <div class="contact-card">
+                    <h3>Disaster Mgmt</h3>
+                    <div class="number">108</div>
+                    <div class="desc">Accidents</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Women-Specific Helplines -->
+        <div class="contact-section">
+            <h2>👩 Women Safety Helplines</h2>
+            <div class="contact-grid">
+                <div class="contact-card">
+                    <h3>Women Helpline</h3>
+                    <div class="number">1091</div>
+                    <div class="desc">24/7 Women Support</div>
+                </div>
+                <div class="contact-card">
+                    <h3>Cyber Crime</h3>
+                    <div class="number">1930</div>
+                    <div class="desc">Online Harassment</div>
+                </div>
+                <div class="contact-card">
+                    <h3>Domestic Help</h3>
+                    <div class="number">181</div>
+                    <div class="desc">Abuse Support</div>
+                </div>
+                <div class="contact-card">
+                    <h3>Mental Health</h3>
+                    <div class="number">9152987821</div>
+                    <div class="desc">Counseling Support</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Your Contacts -->
+        <div class="contact-section">
+            <h2>👥 Your Trusted Contacts</h2>
+            <div class="contact-grid">
+                <div class="contact-card">
+                    <h3>Mom</h3>
+                    <div class="number" style="font-size: 16px;">XXXXXXXXXX</div>
+                </div>
+                <div class="contact-card">
+                    <h3>Dad</h3>
+                    <div class="number" style="font-size: 16px;">XXXXXXXXXX</div>
+                </div>
+                <div class="contact-card">
+                    <h3>Friend</h3>
+                    <div class="number" style="font-size: 16px;">XXXXXXXXXX</div>
+                </div>
+            </div>
+        </div>
+
+        <center>
+            <a href="index.html" class="back-btn">← Back to Home</a>
+        </center>
+    </div>
+</body>
+</html>
